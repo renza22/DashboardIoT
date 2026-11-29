@@ -2,38 +2,10 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 
 type IconName = 'compass' | 'mapPin' | 'calendar' | 'users' | 'search' | 'arrow' | 'star' | 'clock' | 'spark' | 'shield' | 'check' | 'close' | 'menu' | 'ticket' | 'phone' | 'mail' | 'mountain' | 'sun' | 'camera' | 'heart' | 'chat' | 'chevronRight' | 'arrowUpRight' | 'plus' | 'minus' | 'map' | 'plane' | 'play' | 'wallet' | 'globe'
 
-type TourPackage = {
-  id: string
-  title: string
-  destination: string
-  duration: string
-  price: number
-  image: string
-  tag: string
-  highlights: string[]
-}
-
-type Destination = {
-  name: string
-  region: string
-  tours: string
-  image: string
-  note: string
-}
-
-type Booking = {
-  code: string
-  packageId: string
-  packageTitle: string
-  destination: string
-  date: string
-  travelers: number
-  name: string
-  contact: string
-  total: number
-  status: 'Menunggu konfirmasi' | 'Terkonfirmasi' | 'Selesai'
-  createdAt: string
-}
+type TourPackage = { id: string; title: string; destination: string; duration: string; price: number; image: string; tag: string; highlights: string[] }
+type Destination = { name: string; region: string; category: string; image: string; note: string; packageId: string }
+type Experience = { title: string; description: string; image: string; packageId: string }
+type Booking = { code: string; packageId: string; packageTitle: string; destination: string; date: string; travelers: number; name: string; contact: string; total: number; status: 'Pending confirmation' | 'Confirmed' | 'Completed'; createdAt: string }
 
 const iconPaths: Record<IconName, ReactNode> = {
   compass: <><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.5 5.1-5.1 2.5 2.5-5.1 5.1-2.5Z"/></>,
@@ -73,23 +45,24 @@ function Icon({ name, className = '' }: { name: IconName; className?: string }) 
 }
 
 const destinations: Destination[] = [
-  { name: 'Bali', region: 'Bali', tours: 'Pantai ? Budaya', image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=85', note: 'Pura, sawah terasering, dan senja di tepi laut.' },
-  { name: 'Labuan Bajo', region: 'Nusa Tenggara Timur', tours: 'Island hopping', image: 'https://images.unsplash.com/photo-1516690561799-46d8f74f9abf?auto=format&fit=crop&w=900&q=85', note: 'Berlayar di antara pulau, lalu bertemu komodo.' },
-  { name: 'Raja Ampat', region: 'Papua Barat Daya', tours: 'Wisata bahari', image: 'https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?auto=format&fit=crop&w=900&q=85', note: 'Laguna biru dan dunia bawah laut yang menakjubkan.' },
-  { name: 'Yogyakarta', region: 'Jawa Tengah', tours: 'Budaya ? Kuliner', image: 'https://images.unsplash.com/photo-1584810359583-96fc3448beaa?auto=format&fit=crop&w=900&q=85', note: 'Candi kuno, kuliner malam, dan seni yang hidup.' },
+  { name: 'Amalfi Coast', region: 'Italy', category: 'Coastal escapes', image: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1100&q=88', note: 'Cliffside villages, slow lunches and the Mediterranean.', packageId: 'amalfi' },
+  { name: 'Bali', region: 'Indonesia', category: 'Island living', image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=88', note: 'Temple mornings, green valleys and warm ocean air.', packageId: 'bali' },
+  { name: 'Petra', region: 'Jordan', category: 'Ancient wonders', image: 'https://images.unsplash.com/photo-1579606032821-4e6161c81bd3?auto=format&fit=crop&w=900&q=88', note: 'Rose-red canyons and stories carved in stone.', packageId: 'petra' },
+  { name: 'Banff', region: 'Canada', category: 'Wild horizons', image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=88', note: 'Alpine lakes, mountain trails and crisp air.', packageId: 'banff' },
+  { name: 'Phuket', region: 'Thailand', category: 'Island time', image: 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=900&q=88', note: 'Longtail boats, limestone islands and slow sunsets.', packageId: 'phuket' },
 ]
-
 const packages: TourPackage[] = [
-  { id: 'bali-slow', title: 'Bali, pelan-pelan saja', destination: 'Bali', duration: '4 hari 3 malam', price: 3850000, image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1000&q=85', tag: 'Paling diminati', highlights: ['Ubud & sawah Tegallalang', 'Sunset di Uluwatu', 'Hotel butik & sarapan'] },
-  { id: 'komodo-sailing', title: 'Berlayar di Labuan Bajo', destination: 'Labuan Bajo', duration: '3 hari 2 malam', price: 4200000, image: 'https://images.unsplash.com/photo-1516690561799-46d8f74f9abf?auto=format&fit=crop&w=1000&q=85', tag: 'Petualangan laut', highlights: ['Island hopping dengan kapal', 'Trekking Pulau Padar', 'Snorkeling & makan siang'] },
-  { id: 'raja-ampat', title: 'Raja Ampat, surga timur', destination: 'Raja Ampat', duration: '5 hari 4 malam', price: 6750000, image: 'https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?auto=format&fit=crop&w=1000&q=85', tag: 'Pilihan editor', highlights: ['Piaynemo & Telaga Bintang', 'Homestay tepi pantai', 'Trip laut bersama pemandu'] },
-  { id: 'jogja-culture', title: 'Jejak budaya Yogyakarta', destination: 'Yogyakarta', duration: '3 hari 2 malam', price: 2150000, image: 'https://images.unsplash.com/photo-1584810359583-96fc3448beaa?auto=format&fit=crop&w=1000&q=85', tag: 'Budaya & kuliner', highlights: ['Borobudur saat pagi', 'Kampung wisata & batik', 'Jelajah rasa lokal'] },
+  { id: 'amalfi', title: 'The Amalfi Coast, unhurried', destination: 'Amalfi Coast', duration: '5 days · 4 nights', price: 18900000, image: destinations[0].image, tag: 'Slow escape', highlights: ['Coastal villages and hidden coves', 'Boutique stay with breakfast', 'Private local host'] },
+  { id: 'bali', title: 'A softer side of Bali', destination: 'Bali', duration: '5 days · 4 nights', price: 7200000, image: destinations[1].image, tag: 'Island living', highlights: ['Ubud and the rice terraces', 'Sunset by the coast', 'Boutique stay with breakfast'] },
+  { id: 'petra', title: 'Petra, beyond the Treasury', destination: 'Petra', duration: '4 days · 3 nights', price: 14600000, image: destinations[2].image, tag: 'Culture close-up', highlights: ['Petra by candlelight', 'Wadi Rum desert camp', 'Private local guide'] },
+  { id: 'banff', title: 'A wild week in Banff', destination: 'Banff', duration: '6 days · 5 nights', price: 22400000, image: destinations[3].image, tag: 'Wild horizons', highlights: ['Lake Louise and Moraine Lake', 'Small-group mountain hikes', 'Cabin stay in the Rockies'] },
+  { id: 'phuket', title: 'Phuket, island by island', destination: 'Phuket', duration: '5 days · 4 nights', price: 9800000, image: destinations[4].image, tag: 'Island time', highlights: ['Longtail boat island day', 'Old Town food walk', 'Beachside boutique stay'] },
 ]
 
-const guides = [
-  { id: 'waktu', icon: 'sun' as const, label: 'Rencanakan waktu berangkat', title: 'Kapan waktu terbaik untuk pergi?', copy: 'Sebelum memilih tanggal, cek musim, kondisi jalur, dan kalender acara lokal. Untuk destinasi alam, sisakan waktu cadangan supaya rencana tetap nyaman bila cuaca berubah.', detail: 'Tips: pilih tanggal fleksibel bila bisa, konfirmasi ulang jadwal kapal atau aktivitas luar ruang, dan tanyakan kondisi terkini kepada pemandu lokal sebelum berangkat.' },
-  { id: 'persiapan', icon: 'camera' as const, label: 'Persiapan perjalanan', title: 'Bawa barang secukupnya', copy: 'Perjalanan terasa lebih ringan dengan perlengkapan yang sesuai rute. Siapkan dokumen, obat pribadi, pelindung matahari, dan pakaian yang nyaman untuk aktivitas.', detail: 'Simpan salinan dokumen secara terpisah, bawa botol minum isi ulang, dan periksa kembali fasilitas yang sudah termasuk di paket agar tidak membawa barang berlebih.' },
-  { id: 'bertanggung-jawab', icon: 'heart' as const, label: 'Wisata bertanggung jawab', title: 'Jelajah dengan lebih peduli', copy: 'Kenali adat setempat, hormati ruang hidup warga, dan ikuti aturan konservasi saat mengunjungi kawasan alam maupun budaya.', detail: 'Gunakan pemandu lokal, kurangi plastik sekali pakai, minta izin sebelum memotret orang, dan jangan mengambil apa pun dari habitat alami.' },
+const experiences: Experience[] = [
+  { title: 'Slow escapes', description: 'Unwind in beautiful, meaningful places at your own pace.', image: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1100&q=88', packageId: 'amalfi' },
+  { title: 'Wild horizons', description: 'Chase nature, adventure and unforgettable views.', image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1100&q=88', packageId: 'banff' },
+  { title: 'Culture close-up', description: 'Meet people, traditions and stories that stay with you.', image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1100&q=88', packageId: 'petra' },
 ]
 
 const currency = (amount: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount)
@@ -104,7 +77,7 @@ const dateInTwoWeeks = () => {
 function readBookings(): Booking[] {
   if (typeof window === 'undefined') return []
   try {
-    return JSON.parse(window.localStorage.getItem('jelajah-bookings-v1') || '[]') as Booking[]
+    return JSON.parse(window.localStorage.getItem('trodeo-bookings-v1') || '[]') as Booking[]
   } catch {
     return []
   }
@@ -112,11 +85,10 @@ function readBookings(): Booking[] {
 
 function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [destinationFilter, setDestinationFilter] = useState('Semua destinasi')
-  const [searchBudget, setSearchBudget] = useState('all')
+  const [destinationFilter, setDestinationFilter] = useState('All destinations')
+  const [searchTab, setSearchTab] = useState<'destinations' | 'experiences' | 'dates' | 'travelers'>('destinations')
   const [searchDate, setSearchDate] = useState(dateInTwoWeeks)
   const [searchTravelers, setSearchTravelers] = useState('2')
-  const [expandedGuide, setExpandedGuide] = useState<string | null>(null)
   const [selectedPackage, setSelectedPackage] = useState<TourPackage | null>(null)
   const [successBooking, setSuccessBooking] = useState<Booking | null>(null)
   const [bookingDate, setBookingDate] = useState(today)
@@ -127,10 +99,9 @@ function App() {
   const [trackSearched, setTrackSearched] = useState(false)
   const [searchNotice, setSearchNotice] = useState('')
 
-  const visiblePackages = packages.filter((item) =>
-    (destinationFilter === 'Semua destinasi' || item.destination === destinationFilter) &&
-    (searchBudget === 'all' || item.price <= Number(searchBudget))
-  )
+  const visibleDestinations = destinationFilter === 'All destinations'
+    ? destinations
+    : destinations.filter((item) => item.name === destinationFilter)
 
   const startBooking = (item: TourPackage) => {
     setSelectedPackage(item)
@@ -144,14 +115,20 @@ function App() {
     setSuccessBooking(null)
   }
 
+  const focusSearch = (tab: typeof searchTab, elementId: string) => {
+    setSearchTab(tab)
+    window.setTimeout(() => document.getElementById(elementId)?.focus(), 0)
+  }
+
   const submitTripSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setDestinationFilter((event.currentTarget.elements.namedItem('destination') as HTMLSelectElement).value)
-    setSearchDate((event.currentTarget.elements.namedItem('departure') as HTMLInputElement).value)
-    setSearchTravelers((event.currentTarget.elements.namedItem('travelers') as HTMLSelectElement).value)
-    setSearchBudget((event.currentTarget.elements.namedItem('budget') as HTMLSelectElement).value)
-    setSearchNotice('Kami menemukan pilihan perjalanan yang cocok untuk rencanamu.')
-    document.getElementById('paket')?.scrollIntoView({ behavior: 'smooth' })
+    const form = new FormData(event.currentTarget)
+    const destination = String(form.get('destination') || 'All destinations')
+    setDestinationFilter(destination)
+    setSearchDate(String(form.get('departure') || dateInTwoWeeks()))
+    setSearchTravelers(String(form.get('travelers') || '2'))
+    setSearchNotice(destination === 'All destinations' ? 'A few places to get your story started.' : 'A little inspiration for ' + destination + '.')
+    document.getElementById('destinations')?.scrollIntoView({ behavior: 'smooth' })
   }
 
   const submitBooking = (event: FormEvent<HTMLFormElement>) => {
@@ -160,7 +137,7 @@ function App() {
     const form = new FormData(event.currentTarget)
     const travelers = Math.max(1, Number(form.get('travelers')) || 1)
     const booking: Booking = {
-      code: 'JLJ-' + Math.random().toString(36).slice(2, 5).toUpperCase() + '-' + Date.now().toString().slice(-5),
+      code: 'TRD-' + Math.random().toString(36).slice(2, 5).toUpperCase() + '-' + Date.now().toString().slice(-5),
       packageId: selectedPackage.id,
       packageTitle: selectedPackage.title,
       destination: selectedPackage.destination,
@@ -169,12 +146,12 @@ function App() {
       name: String(form.get('name')).trim(),
       contact: String(form.get('contact')).trim(),
       total: selectedPackage.price * travelers,
-      status: 'Menunggu konfirmasi',
+      status: 'Pending confirmation',
       createdAt: new Date().toISOString(),
     }
     const updatedBookings = [booking, ...bookings]
     setBookings(updatedBookings)
-    window.localStorage.setItem('jelajah-bookings-v1', JSON.stringify(updatedBookings))
+    window.localStorage.setItem('trodeo-bookings-v1', JSON.stringify(updatedBookings))
     setSuccessBooking(booking)
   }
 
@@ -190,96 +167,119 @@ function App() {
     setTrackResult(booking)
     setTrackSearched(true)
     closeBooking()
-    window.setTimeout(() => document.getElementById('lacak')?.scrollIntoView({ behavior: 'smooth' }), 50)
+    window.setTimeout(() => document.getElementById('manage-booking')?.scrollIntoView({ behavior: 'smooth' }), 50)
   }
 
-  return <div className="travel-site">
-    <main>
-      <section className="hero-stage" id="beranda">
-        <div className="hero-backdrop"><img src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=2200&q=90" alt=""/></div>
-        <div className="hero-glass">
+  const bookDestination = (destination: Destination) => {
+    const tour = packages.find((item) => item.id === destination.packageId)
+    if (tour) startBooking(tour)
+  }
+
+  const selectedTour = (id: string) => packages.find((item) => item.id === id) || packages[0]
+
+  return (
+    <div className="travel-site">
+      <main>
+        <section className="hero-section" id="home">
+          <img className="hero-image" src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=2200&q=92" alt="" fetchPriority="high"/>
+          <div className="hero-tint"/>
           <header className="site-header">
-            <a className="brand" href="#beranda" aria-label="Jelajah Nusantara, beranda"><span className="brand-mark"><Icon name="compass"/></span><span className="brand-name">jelajah<span>.</span><small>NUSANTARA TRAVEL CO.</small></span></a>
-            <nav className={mobileMenuOpen ? 'main-nav nav-open' : 'main-nav'} aria-label="Navigasi utama">
-              <a className="nav-active" href="#beranda" onClick={() => setMobileMenuOpen(false)}>Beranda</a>
-              <a href="#destinasi" onClick={() => setMobileMenuOpen(false)}>Destinasi</a>
-              <a href="#paket" onClick={() => setMobileMenuOpen(false)}>Paket wisata</a>
-              <a href="#panduan" onClick={() => setMobileMenuOpen(false)}>Pengalaman</a>
-              <a href="#cerita" onClick={() => setMobileMenuOpen(false)}>Tentang</a>
-              <a href="#kontak" onClick={() => setMobileMenuOpen(false)}>Kontak</a>
-              <a className="nav-mobile-cta" href="#paket" onClick={() => setMobileMenuOpen(false)}>Pesan perjalanan <Icon name="arrow"/></a>
+            <a className="brand" href="#home" aria-label="Trodeo home"><span className="brand-mark"><Icon name="spark"/></span><span className="brand-name">TRODEO</span></a>
+            <nav className={mobileMenuOpen ? 'main-nav nav-open' : 'main-nav'} aria-label="Main navigation">
+              <a href="#destinations" onClick={() => setMobileMenuOpen(false)}>Destinations</a>
+              <a href="#experiences" onClick={() => setMobileMenuOpen(false)}>Experiences</a>
+              <a href="#story" onClick={() => setMobileMenuOpen(false)}>Our Story</a>
+              <a href="#journal" onClick={() => setMobileMenuOpen(false)}>Journal</a>
             </nav>
-            <button className="header-search" aria-label="Cari perjalanan" onClick={() => document.getElementById('trip-destination')?.focus()}><Icon name="search"/></button>
-            <a className="button header-cta" href="#paket">Pesan perjalanan <span><Icon name="arrowUpRight"/></span></a>
-            <button className="menu-toggle" aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}><Icon name={mobileMenuOpen ? 'close' : 'menu'}/></button>
+            <button className="header-search" aria-label="Focus destination search" onClick={() => focusSearch('destinations', 'trip-destination')}><Icon name="search"/></button>
+            <a className="button header-cta" href="#trip-search">Plan Your Trip <Icon name="arrow"/></a>
+            <button className="menu-toggle" aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}><Icon name={mobileMenuOpen ? 'close' : 'menu'}/></button>
           </header>
-          <div className="hero-inner">
+
+          <div className="hero-content">
             <div className="hero-copy">
-              <div className="eyebrow"><span>JELAJAH <i/> EKSPLORASI <i/> PENGALAMAN <i/> CERITA</span></div>
-              <h1>Temukan perjalanan<br/><em>melampaui biasa.</em></h1>
-              <p className="hero-description">Destinasi istimewa, pengalaman yang terasa dekat. Kami merangkai perjalanan agar setiap langkah punya cerita.</p>
-              <div className="hero-actions"><a className="button button-dark" href="#destinasi">Jelajahi destinasi <Icon name="arrow"/></a><a className="watch-link" href="#panduan"><span><Icon name="play"/></span>Tonton panduan</a></div>
+              <p className="hero-eyebrow"><span/>TRAVEL BEYOND ORDINARY</p>
+              <h1>THE WORLD,<br/><em>WIDER.</em></h1>
+              <p className="hero-description">Journeys shaped around the<br className="desktop-break"/> way you want to feel.</p>
+              <div className="hero-benefits">
+                <span><Icon name="compass"/>Iconic<br/>Destinations</span>
+                <span><Icon name="users"/>Authentic<br/>Experiences</span>
+                <span><Icon name="heart"/>Thoughtful<br/>Planning</span>
+              </div>
+              <a className="hero-scroll" href="#destinations"><span>SCROLL<br/>TO EXPLORE</span><i><Icon name="arrow"/></i></a>
             </div>
-            <div className="hero-side-note"><span/><p>DESTINASI<br/>ISTIMEWA<br/><b>PENGALAMAN<br/>BERMAKNA</b></p></div>
+            <div className="hero-script">Good People<br/><em>Brighter Places</em></div>
+            <svg className="hero-flight" viewBox="0 0 180 90" aria-hidden="true"><path d="M5 76C55 78 47 20 105 27S150 57 165 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 5"/><path d="m147 11 18-7-5 19-4-8-9-4Z" fill="currentColor"/></svg>
+            <div className="hero-side-copy">MORE THAN TRAVEL<br/><strong>REAL CONNECTIONS</strong></div>
           </div>
-          <form className="trip-search" onSubmit={submitTripSearch}>
-            <label className="search-field"><span className="search-icon"><Icon name="plane"/></span><span className="search-copy"><small>Destinasi</small><select id="trip-destination" name="destination" defaultValue="Semua destinasi"><option>Semua destinasi</option>{destinations.map((item) => <option key={item.name}>{item.name}</option>)}</select></span></label>
-            <label className="search-field"><span className="search-icon"><Icon name="calendar"/></span><span className="search-copy"><small>Tanggal</small><input name="departure" type="date" min={today()} defaultValue={searchDate}/></span></label>
-            <label className="search-field search-guests"><span className="search-icon"><Icon name="users"/></span><span className="search-copy"><small>Wisatawan</small><select name="travelers" defaultValue={searchTravelers}><option value="1">1 orang</option><option value="2">2 orang</option><option value="3">3 orang</option><option value="4">4 orang</option><option value="5">5 orang</option><option value="6">6 orang</option></select></span></label>
-            <label className="search-field search-budget"><span className="search-icon"><Icon name="wallet"/></span><span className="search-copy"><small>Anggaran</small><select name="budget" defaultValue="all"><option value="all">Semua anggaran</option><option value="3000000">Hingga Rp3 juta</option><option value="5000000">Hingga Rp5 juta</option></select></span></label>
-            <button className="button button-dark search-submit" type="submit"><Icon name="search"/><span>Cari perjalanan</span></button>
+
+          <form className="trip-search" id="trip-search" onSubmit={submitTripSearch}>
+            <div className="search-tabs" role="tablist" aria-label="Choose a trip detail">
+              <button className={searchTab === 'destinations' ? 'active' : ''} type="button" onClick={() => focusSearch('destinations', 'trip-destination')}><Icon name="mapPin"/> Destinations</button>
+              <button className={searchTab === 'experiences' ? 'active' : ''} type="button" onClick={() => focusSearch('experiences', 'trip-destination')}><Icon name="spark"/> Experiences</button>
+              <button className={searchTab === 'dates' ? 'active' : ''} type="button" onClick={() => focusSearch('dates', 'trip-date')}><Icon name="calendar"/> Dates</button>
+              <button className={searchTab === 'travelers' ? 'active' : ''} type="button" onClick={() => focusSearch('travelers', 'trip-travelers')}><Icon name="users"/> Travelers</button>
+            </div>
+            <div className="search-fields">
+              <label className="search-field"><Icon name="mapPin"/><select id="trip-destination" name="destination" value={destinationFilter} onChange={(event) => setDestinationFilter(event.target.value)}><option>All destinations</option>{destinations.map((item) => <option key={item.name}>{item.name}</option>)}</select></label>
+              <label className="search-field"><Icon name="calendar"/><input id="trip-date" name="departure" type="date" min={today()} value={searchDate} onChange={(event) => setSearchDate(event.target.value)}/></label>
+              <label className="search-field"><Icon name="users"/><select id="trip-travelers" name="travelers" value={searchTravelers} onChange={(event) => setSearchTravelers(event.target.value)}><option value="1">1 Traveler</option><option value="2">2 Travelers</option><option value="3">3 Travelers</option><option value="4">4 Travelers</option><option value="5">5 Travelers</option><option value="6">6 Travelers</option></select></label>
+              <button className="search-submit" type="submit" aria-label="Search journeys"><Icon name="search"/></button>
+            </div>
           </form>
-          <div className="hero-feature-row">
-            <article className="hero-featured-card"><img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=85" alt="Pemandangan pulau tropis di Bali"/><span className="featured-shade"/><span className="featured-label">DESTINASI PILIHAN</span><span className="featured-info"><small><Icon name="mapPin"/> INDONESIA</small><strong>Bali, penuh cerita</strong><span>Pantai ? Budaya ? Alam <Icon name="arrowUpRight"/></span></span><button className="featured-heart" aria-label="Pilih destinasi Bali" onClick={() => { setDestinationFilter('Bali'); setSearchNotice('Paket pilihan untuk Bali.'); document.getElementById('paket')?.scrollIntoView({ behavior: 'smooth' }) }}><Icon name="heart"/></button></article>
-            <div className="hero-proof-card"><div className="proof-stat-row"><div><span className="proof-icon"><Icon name="globe"/></span><strong>{destinations.length.toString().padStart(2, '0')}</strong><small>Destinasi<br/>pilihan</small></div><div><span className="proof-icon"><Icon name="plane"/></span><strong>{packages.length.toString().padStart(2, '0')}</strong><small>Paket<br/>perjalanan</small></div><div><span className="proof-icon"><Icon name="map"/></span><strong>{guides.length.toString().padStart(2, '0')}</strong><small>Panduan<br/>jelajah</small></div></div><div className="proof-quote"><span>?</span><p>Perjalanan terasa lebih berarti saat kita mengenal ceritanya.</p><small>JELAJAH NUSANTARA ? CATATAN PERJALANAN</small></div></div>
-            <a className="hero-story-card" href="#panduan"><img src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=900&q=85" alt="Pulau hijau dan perairan tropis"/><span className="story-shade"/><span className="story-play"><Icon name="play"/></span><span className="story-copy"><small>JURNAL PERJALANAN</small><strong>Tempat nyata.<br/>Cerita yang tinggal.</strong><span>Tonton kisah penjelajah <Icon name="arrowUpRight"/></span></span></a>
+        </section>
+
+        <section className="section destinations-section" id="destinations">
+          <div className="featured-layout">
+            <div className="featured-intro">
+              <p className="section-kicker"><span/> FEATURED DESTINATIONS</p>
+              <h2>Extraordinary<br/>Places, Real Stories.</h2>
+              <p>From sun-soaked coasts to misty mountains, vibrant cities to timeless traditions — explore a world of destinations designed to inspire a richer way of traveling.</p>
+              {searchNotice && <div className="search-notice">{searchNotice}<button onClick={() => { setDestinationFilter('All destinations'); setSearchNotice('') }}>View all</button></div>}
+              <button className="outline-link" onClick={() => { setDestinationFilter('All destinations'); setSearchNotice('') }}>Explore All Destinations <Icon name="arrow"/></button>
+            </div>
+            <div className="destination-grid">{visibleDestinations.map((item, index) => <button className={'destination-card destination-card-' + (index + 1)} key={item.name} onClick={() => bookDestination(item)}>
+              <img src={item.image} alt={item.name + ', ' + item.region} loading="lazy"/><span className="destination-shade"/><span className="destination-content"><span className="destination-title"><Icon name="mapPin"/><strong>{item.name}</strong></span><small>{item.region.toUpperCase()}</small></span><span className="destination-hover">{item.note}<i><Icon name="arrowUpRight"/></i></span>
+            </button>)}</div>
           </div>
-        </div>
-      </section>
-      <section className="section destinations-section" id="destinasi">
-        <div className="section-heading"><div><p className="section-kicker">PILIHAN UNTUKMU</p><h2>Tempat yang membuat<br/><em>ingin tinggal lebih lama.</em></h2></div><p className="section-intro">Dari pulau yang tenang sampai kota penuh cerita, temukan destinasi yang paling cocok dengan caramu berpetualang.</p></div>
-        <div className="destination-grid">{destinations.map((item, index) => <button className={'destination-card destination-card-' + (index + 1)} key={item.name} onClick={() => { setDestinationFilter(item.name); setSearchNotice('Paket pilihan untuk ' + item.name + '.'); document.getElementById('paket')?.scrollIntoView({ behavior: 'smooth' }) }}>
-          <img src={item.image} alt={'Pemandangan wisata ' + item.name} loading="lazy"/><span className="destination-shade"/><span className="destination-count">0{index + 1}</span><span className="destination-content"><small>{item.region}</small><strong>{item.name}</strong><span>{item.tours} <Icon name="arrowUpRight"/></span></span><span className="destination-note">{item.note}</span>
-        </button>)}</div>
-        <div className="center-link"><a className="text-link" href="#paket">Lihat semua destinasi <Icon name="arrow"/></a></div>
-      </section>
+        </section>
 
-      <section className="section packages-section" id="paket">
-        <div className="section-heading packages-heading"><div><p className="section-kicker">PILIHAN PERJALANAN</p><h2>Jalan-jalan yang sudah<br/><em>kami siapkan untukmu.</em></h2></div><p className="section-intro">Itinerary fleksibel, pemandu lokal, dan detail biaya yang transparan. Pilih satu untuk mulai merencanakan perjalanan.</p></div>
-        {searchNotice && <div className="search-notice"><Icon name="check"/>{searchNotice}<button onClick={() => { setDestinationFilter('Semua destinasi'); setSearchNotice('') }}>Tampilkan semua paket</button></div>}
-        {visiblePackages.length ? <div className="package-grid">{visiblePackages.map((item) => <article className="package-card" key={item.id}>
-          <div className="package-image"><img src={item.image} alt={item.destination + ', Indonesia'} loading="lazy"/><span className="package-tag"><Icon name="spark"/>{item.tag}</span><button className="save-button" aria-label={'Simpan ' + item.title} onClick={(event) => { const button = event.currentTarget; button.classList.toggle('is-saved') }}><Icon name="heart"/></button></div>
-          <div className="package-body"><div className="package-meta"><span><Icon name="mapPin"/>{item.destination}</span><span className="curated"><Icon name="compass"/>Kurasi lokal</span></div><h3>{item.title}</h3><div className="package-duration"><Icon name="clock"/>{item.duration}<span>•</span> Grup kecil</div><ul className="package-highlights">{item.highlights.slice(0, 2).map((highlight) => <li key={highlight}><Icon name="check"/>{highlight}</li>)}</ul><div className="package-footer"><div><small>Mulai dari</small><strong>{currency(item.price)}<span> / orang</span></strong></div><button className="button button-primary package-book" onClick={() => startBooking(item)}>Pilih trip <Icon name="arrow"/></button></div></div>
-        </article>)}</div> : <div className="empty-packages"><Icon name="compass"/><h3>Paket baru sedang disiapkan</h3><p>Belum ada paket untuk destinasi ini. Coba destinasi lain atau tampilkan semua pilihan.</p><button className="button button-dark" onClick={() => { setDestinationFilter('Semua destinasi'); setSearchNotice('') }}>Tampilkan semua paket</button></div>}
-        <div className="package-footnote"><Icon name="shield"/> Harga perkiraan per orang. Ketersediaan dan rincian akhir dikonfirmasi sebelum pembayaran.</div>
-      </section>
+        <section className="section experiences-section" id="experiences">
+          <div className="section-heading experience-heading"><div><p className="section-kicker"><span/> CURATED EXPERIENCES</p><h2>Not just places.<br/>Perspectives.</h2></div><div className="experience-intro"><p>Travel is more than a destination.<br/>It’s a different way of seeing the world — and yourself.</p><a className="outline-link" href="#story">View All Experiences <Icon name="arrow"/></a></div></div>
+          <div className="experience-grid">{experiences.map((item) => <button className="experience-card" key={item.title} onClick={() => startBooking(selectedTour(item.packageId))}><img src={item.image} alt={item.title} loading="lazy"/><span className="experience-shade"/><span className="experience-copy"><strong>{item.title}</strong><small>{item.description}</small></span><span className="experience-arrow"><Icon name="arrow"/></span></button>)}</div>
+        </section>
+        <section className="editorial-section" id="story">
+          <div className="editorial-copy"><p className="section-kicker"><span/> FEATURE STORY</p><h2>Take the<br/>scenic route.</h2><p>Some of the best stories aren’t found at the destination, but in the journey itself. Discover iconic train routes, coastal drives and hidden paths that turn travel time into unforgettable time.</p><button className="outline-link" onClick={() => startBooking(selectedTour('banff'))}>Explore Scenic Journeys <Icon name="arrow"/></button></div>
+          <div className="route-visual"><img src="https://images.unsplash.com/photo-1568607601585-53706badcc53?auto=format&fit=crop&w=1500&q=88" alt="Scenic train crossing a mountain landscape" loading="lazy"/><div className="route-wash"/><svg className="route-path" viewBox="0 0 600 240" aria-hidden="true"><path d="M35 173C120 197 115 119 210 142S293 192 370 132s106-39 190-95" fill="none" stroke="#eb542d" strokeWidth="3" strokeDasharray="7 7"/></svg><span className="route-script">Different<br/><em>Routes</em><br/>Brighter<br/>Stories</span><span className="route-label route-label-1"><i/>Mountains</span><span className="route-label route-label-2"><i/>Rivers</span><span className="route-label route-label-3"><i/>Small Towns</span><span className="route-label route-label-4"><i/>New Perspectives</span></div>
+        </section>
 
-      <section className="editorial-section" id="cerita">
-        <div className="editorial-image"><img src="https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1200&q=85" alt="Laut tropis Indonesia dilihat dari pesisir" loading="lazy"/><span className="editorial-image-caption"><Icon name="mapPin"/> Pulau Komodo, Nusa Tenggara Timur</span></div>
-        <div className="editorial-copy"><p className="section-kicker">LEBIH DARI SEKADAR LIBURAN</p><h2>Kenali tempatnya.<br/><em>Rasakan ceritanya.</em></h2><p>Perjalanan terbaik bukan soal seberapa banyak tempat yang didatangi. Ini tentang cerita yang dibawa pulang, obrolan dengan warga lokal, dan momen sederhana yang terasa istimewa.</p><div className="editorial-stat"><strong>01</strong><span>Temukan destinasi<br/>dan paket perjalanan</span><i/><strong>02</strong><span>Rencanakan, pesan,<br/>lacak dalam satu tempat</span></div><a className="text-link" href="#panduan">Kenali cara kami menjelajah <Icon name="arrow"/></a></div>
-      </section>
+        <section className="traveler-stories" id="journal">
+          <div className="traveler-heading"><p className="section-kicker"><span/> TRAVELERS’ STORIES</p><h2>Real people.<br/>Meaningful journeys.</h2><div className="story-avatars"><span>AM</span><span>JR</span><span>SK</span><span>+</span><button aria-label="Previous story"><Icon name="arrow"/></button><button aria-label="Next story"><Icon name="arrow"/></button></div></div>
+          <blockquote className="traveler-quote"><span className="quote-mark">“</span><div><p>The journey felt thoughtfully planned, but every day still had room for surprise. It was a different way to see the world.</p><footer><span className="quote-avatar">S</span><span><strong>A note from the road</strong><small>Traveled with Trodeo</small></span></footer></div></blockquote>
+          <div className="story-values"><div><Icon name="globe"/><span>Global<br/>Destinations</span></div><div><Icon name="compass"/><span>Curated<br/>Experiences</span></div><div><Icon name="heart"/><span>Travelers<br/>Who Inspire Us</span></div></div>
+        </section>
 
-      <section className="section guide-section" id="panduan">
-        <div className="section-heading"><div><p className="section-kicker">CERITA & PANDUAN</p><h2>Bekal kecil untuk<br/><em>perjalanan besar.</em></h2></div><p className="section-intro">Inspirasi dan informasi praktis agar kamu bisa merencanakan perjalanan dengan lebih tenang dan penuh rasa ingin tahu.</p></div>
-        <div className="guide-grid">{guides.map((guide, index) => <article className={'guide-card guide-card-' + (index + 1)} key={guide.id}><div className="guide-top"><span className="guide-icon"><Icon name={guide.icon}/></span><span>0{index + 1} / PANDUAN</span></div><p className="guide-label">{guide.label}</p><h3>{guide.title}</h3><p className="guide-copy">{guide.copy}</p>{expandedGuide === guide.id && <p className="guide-detail">{guide.detail}</p>}<button className="guide-link" aria-expanded={expandedGuide === guide.id} onClick={() => setExpandedGuide(expandedGuide === guide.id ? null : guide.id)}>{expandedGuide === guide.id ? 'Tutup panduan' : 'Baca panduan'} <Icon name={expandedGuide === guide.id ? 'minus' : 'arrowUpRight'}/></button></article>)}</div>
-      </section>
+        <section className="closing-cta">
+          <img src="https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=2000&q=88" alt="" loading="lazy"/><span className="closing-shade"/>
+          <div className="closing-copy"><p className="section-kicker"><span/> LET’S PLAN TOGETHER</p><h2>Your next story<br/>starts here.</h2><p>Tell us what inspires you. We’ll craft a journey that fits your style, your pace and your purpose.</p><button className="button cta-button" onClick={() => startBooking(selectedTour('amalfi'))}>Design your journey <Icon name="arrow"/></button></div>
+          <div className="closing-perks"><span><Icon name="map"/>Personalized<br/>Itineraries</span><span><Icon name="users"/>Expert<br/>Guidance</span><span><Icon name="shield"/>Support<br/>Every Step</span></div>
+        </section>
 
-      <section className="booking-section" id="lacak">
-        <div className="booking-copy"><p className="section-kicker">SEMUA RENCANA DALAM GENGGAMAN</p><h2>Sudah pesan?<br/><em>Pantau di sini.</em></h2><p>Masukkan kode pemesanan untuk melihat detail perjalanan dan status terakhirnya.</p><div className="booking-assurance"><span><Icon name="shield"/></span><p><strong>Informasi pemesananmu aman</strong><small>Status tersimpan di perangkat ini dan dapat dicek kapan saja.</small></p></div></div>
-        <div className="tracking-card"><div className="tracking-icon"><Icon name="ticket"/></div><h3>Lacak pesananmu</h3><p>Gunakan kode yang kamu terima setelah mengirim permintaan pemesanan.</p><form onSubmit={searchBooking}><label htmlFor="booking-code">Kode pemesanan</label><div className="tracking-input"><Icon name="ticket"/><input id="booking-code" value={trackCode} onChange={(event) => { setTrackCode(event.target.value); setTrackSearched(false); setTrackResult(null) }} placeholder="Contoh: JLJ-ABC-12345" required/><button type="submit" aria-label="Cari status pemesanan"><Icon name="arrow"/></button></div></form>
-          {trackSearched && !trackResult && <div className="tracking-feedback tracking-error"><Icon name="search"/><span>Kode belum ditemukan di perangkat ini. Periksa kembali kode atau gunakan browser tempat pemesanan dibuat.</span></div>}
-          {trackResult && <div className="tracking-result"><div className="result-top"><span><small>KODE PEMESANAN</small><strong>{trackResult.code}</strong></span><span className="status-pill"><i/>{trackResult.status}</span></div><div className="result-trip"><img src={(packages.find((item) => item.id === trackResult.packageId) || packages[0]).image} alt=""/><span><strong>{trackResult.packageTitle}</strong><small>{trackResult.destination} · {trackResult.travelers} wisatawan</small><small>Berangkat {new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(trackResult.date + 'T12:00:00'))}</small></span></div><div className="result-progress"><span className="progress-step active"><i><Icon name="check"/></i><small>Permintaan<br/>diterima</small></span><span className="progress-line"/><span className="progress-step current"><i>2</i><small>Menunggu<br/>konfirmasi</small></span><span className="progress-line"/><span className="progress-step"><i>3</i><small>Perjalanan<br/>siap</small></span></div><p className="result-total">Estimasi total <strong>{currency(trackResult.total)}</strong></p></div>}
-          <div className="tracking-help"><Icon name="chat"/><span>Perlu bantuan? <a href="mailto:halo@jelajahnusantara.id">Hubungi tim perjalanan</a></span></div>
-        </div>
-      </section>
+        <section className="booking-section" id="manage-booking">
+          <div className="booking-copy"><p className="section-kicker"><span/> YOUR JOURNEY, IN ONE PLACE</p><h2>Already planned<br/>a trip?</h2><p>Enter your booking code to see the latest status and your trip details.</p></div>
+          <div className="tracking-card"><div className="tracking-icon"><Icon name="ticket"/></div><h3>Manage your booking</h3><p>Use the code from your booking confirmation.</p><form onSubmit={searchBooking}><label htmlFor="booking-code">Booking code</label><div className="tracking-input"><Icon name="ticket"/><input id="booking-code" value={trackCode} onChange={(event) => { setTrackCode(event.target.value); setTrackSearched(false); setTrackResult(null) }} placeholder="Example: TRD-ABC-12345" required/><button type="submit" aria-label="Search booking"><Icon name="arrow"/></button></div></form>
+            {trackSearched && !trackResult && <div className="tracking-feedback tracking-error"><Icon name="search"/><span>We couldn’t find that code in this browser. Check the code and try again.</span></div>}
+            {trackResult && <div className="tracking-result"><div className="result-top"><span><small>BOOKING CODE</small><strong>{trackResult.code}</strong></span><span className="status-pill"><i/>{trackResult.status}</span></div><div className="result-trip"><img src={(packages.find((item) => item.id === trackResult.packageId) || packages[0]).image} alt=""/><span><strong>{trackResult.packageTitle}</strong><small>{trackResult.destination} · {trackResult.travelers} travelers</small><small>Departure {new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(trackResult.date + 'T12:00:00'))}</small></span></div><div className="result-progress"><span className="progress-step active"><i><Icon name="check"/></i><small>Request<br/>received</small></span><span className="progress-line"/><span className="progress-step current"><i>2</i><small>Pending<br/>confirmation</small></span><span className="progress-line"/><span className="progress-step"><i>3</i><small>Journey<br/>ready</small></span></div><p className="result-total">Estimated total <strong>{currency(trackResult.total)}</strong></p></div>}
+            <div className="tracking-help"><Icon name="chat"/><span>Need help? <a href="mailto:hello@trodeo.example">Talk to our travel team</a></span></div>
+          </div>
+        </section>
+      </main>
 
-      <section className="closing-cta"><div className="closing-decoration"><Icon name="compass"/></div><p className="section-kicker">WAKTUNYA MEMBUAT CERITA BARU</p><h2>Perjalananmu berikutnya<br/><em>dimulai hari ini.</em></h2><p>Ceritakan apa yang kamu cari. Kami bantu siapkan rencana yang terasa pas untukmu.</p><a className="button button-light" href="#paket">Mulai rencanakan perjalanan <Icon name="arrow"/></a><small>Tim kami siap membantu, tanpa biaya konsultasi.</small></section>
-    </main>
+      <footer className="site-footer" id="footer"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><Icon name="spark"/></span><span className="brand-name">TRODEO</span></a><p>Travel beyond ordinary. Find the places, people and moments that stay with you.</p><a className="footer-email" href="mailto:hello@trodeo.example"><Icon name="mail"/> hello@trodeo.example</a></div><div className="footer-column"><strong>Explore</strong><a href="#destinations">Destinations</a><a href="#experiences">Experiences</a><a href="#story">Our story</a><a href="#journal">Journal</a></div><div className="footer-column"><strong>Plan</strong><a href="#trip-search">Plan your trip</a><a href="#manage-booking">Manage booking</a><a href="#destinations">Travel inspiration</a></div><div className="footer-news"><strong>A little inspiration, now and then.</strong><p>Thoughtful journeys and stories from the road.</p><a href="#trip-search">Start exploring <Icon name="arrow"/></a></div></div><div className="footer-bottom"><span>© 2026 Trodeo Travel</span><span>Made for the way you want to feel.</span><a href="#home">Back to top ↑</a></div></footer>
 
-    <footer className="site-footer" id="kontak"><div className="footer-main"><div className="footer-brand"><a className="brand brand-light" href="#beranda"><span className="brand-mark"><Icon name="compass"/></span><span className="brand-name">jelajah<span>.</span><small>NUSANTARA TRAVEL CO.</small></span></a><p>Menghubungkanmu dengan tempat, cerita, dan orang-orang baik di seluruh Nusantara.</p><div className="social-links"><a href="mailto:halo@jelajahnusantara.id" aria-label="Email"><Icon name="mail"/></a><a href="tel:+6281234567890" aria-label="Telepon"><Icon name="phone"/></a><a href="#panduan" aria-label="Panduan"><Icon name="compass"/></a></div></div><div className="footer-column"><strong>Jelajahi</strong><a href="#destinasi">Destinasi</a><a href="#paket">Paket wisata</a><a href="#panduan">Cerita & panduan</a></div><div className="footer-column"><strong>Bantuan</strong><a href="#lacak">Lacak pemesanan</a><a href="mailto:halo@jelajahnusantara.id">Hubungi kami</a><a href="#paket">Cara memesan</a></div><div className="footer-contact"><strong>Teman perjalananmu</strong><p>Senin–Sabtu, 09.00–18.00 WIB</p><a href="mailto:halo@jelajahnusantara.id"><Icon name="mail"/> halo@jelajahnusantara.id</a></div></div><div className="footer-bottom"><span>© 2026 Jelajah Nusantara Travel Co.</span><span>Dibuat dengan rasa ingin tahu <Icon name="heart"/></span><a href="#beranda">Kembali ke atas ↑</a></div></footer>
-
-    {selectedPackage && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeBooking() }}><section className="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title"><button className="modal-close" onClick={closeBooking} aria-label="Tutup pemesanan"><Icon name="close"/></button>{successBooking ? <div className="booking-success"><div className="success-mark"><Icon name="check"/></div><p className="section-kicker">PERMINTAAN TERCATAT</p><h2 id="booking-title">Satu langkah lagi<br/><em>menuju petualangan.</em></h2><p>Permintaan untuk <strong>{successBooking.packageTitle}</strong> sudah tersimpan. Simpan kode ini untuk memantau status perjalananmu.</p><div className="success-code"><small>KODE PEMESANAN</small><strong>{successBooking.code}</strong></div><div className="success-summary"><span>{successBooking.travelers} wisatawan · {new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(successBooking.date + 'T12:00:00'))}</span><strong>{currency(successBooking.total)}</strong></div><button className="button button-primary success-track" onClick={() => jumpToTracking(successBooking)}>Lacak pemesanan <Icon name="arrow"/></button><button className="modal-text-button" onClick={closeBooking}>Kembali menjelajah</button><small className="local-save-note">Pemesanan demo disimpan di browser ini. Belum ada pembayaran yang diproses.</small></div> : <><div className="modal-image"><img src={selectedPackage.image} alt={selectedPackage.destination}/><span><Icon name="mapPin"/>{selectedPackage.destination}</span></div><div className="modal-content"><p className="section-kicker">MULAI RENCANAKAN</p><h2 id="booking-title">Pesan perjalananmu</h2><p className="modal-subtitle">Lengkapi detail berikut. Tim kami akan menghubungi untuk konfirmasi.</p><div className="modal-package-summary"><div><strong>{selectedPackage.title}</strong><small><Icon name="clock"/>{selectedPackage.duration}</small></div><span>{currency(selectedPackage.price)}<small>/ orang</small></span></div><form className="booking-form" onSubmit={submitBooking}><label>Nama lengkap<input name="name" autoComplete="name" placeholder="Nama sesuai identitas" required/></label><label>Email atau nomor WhatsApp<input name="contact" autoComplete="email" placeholder="Untuk konfirmasi perjalanan" required/></label><div className="form-row"><label>Tanggal berangkat<input name="date" type="date" min={today()} value={bookingDate} onChange={(event) => setBookingDate(event.target.value)} required/></label><label>Jumlah wisatawan<select name="travelers" value={bookingTravelers} onChange={(event) => setBookingTravelers(event.target.value)}><option value="1">1 orang</option><option value="2">2 orang</option><option value="3">3 orang</option><option value="4">4 orang</option><option value="5">5 orang</option><option value="6">6 orang</option><option value="7">7 orang</option><option value="8">8 orang</option></select></label></div><div className="modal-total"><span>Estimasi total</span><strong>{currency(selectedPackage.price * Number(bookingTravelers))}</strong></div><button className="button button-primary modal-submit" type="submit">Kirim permintaan pemesanan <Icon name="arrow"/></button><p className="form-disclaimer"><Icon name="shield"/> Belum ada pembayaran. Kami akan mengonfirmasi ketersediaan terlebih dahulu.</p></form></div></>}</section></div>}
-  </div>
+      {selectedPackage && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeBooking() }}><section className="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title"><button className="modal-close" onClick={closeBooking} aria-label="Close booking form"><Icon name="close"/></button>{successBooking ? <div className="booking-success"><div className="success-mark"><Icon name="check"/></div><p className="section-kicker"><span/> REQUEST RECEIVED</p><h2 id="booking-title">Your next story<br/>is taking shape.</h2><p>Your request for <strong>{successBooking.packageTitle}</strong> has been saved. Keep this code to check your trip status.</p><div className="success-code"><small>BOOKING CODE</small><strong>{successBooking.code}</strong></div><div className="success-summary"><span>{successBooking.travelers} travelers · {new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(successBooking.date + 'T12:00:00'))}</span><strong>{currency(successBooking.total)}</strong></div><button className="button cta-button success-track" onClick={() => jumpToTracking(successBooking)}>Manage booking <Icon name="arrow"/></button><button className="modal-text-button" onClick={closeBooking}>Keep exploring</button><small className="local-save-note">Demo bookings are saved in this browser. No payment is processed.</small></div> : <><div className="modal-image"><img src={selectedPackage.image} alt={selectedPackage.destination}/><span><Icon name="mapPin"/>{selectedPackage.destination}</span></div><div className="modal-content"><p className="section-kicker"><span/> START PLANNING</p><h2 id="booking-title">Design your journey</h2><p className="modal-subtitle">Share a few details and our team can help shape the trip.</p><div className="modal-package-summary"><div><strong>{selectedPackage.title}</strong><small><Icon name="clock"/>{selectedPackage.duration}</small></div><span>{currency(selectedPackage.price)}<small>/ traveler · estimate</small></span></div><form className="booking-form" onSubmit={submitBooking}><label>Full name<input name="name" autoComplete="name" placeholder="Name as shown on ID" required/></label><label>Email or WhatsApp<input name="contact" autoComplete="email" placeholder="Where we can reach you" required/></label><div className="form-row"><label>Departure date<input name="date" type="date" min={today()} value={bookingDate} onChange={(event) => setBookingDate(event.target.value)} required/></label><label>Travelers<select name="travelers" value={bookingTravelers} onChange={(event) => setBookingTravelers(event.target.value)}><option value="1">1 traveler</option><option value="2">2 travelers</option><option value="3">3 travelers</option><option value="4">4 travelers</option><option value="5">5 travelers</option><option value="6">6 travelers</option><option value="7">7 travelers</option><option value="8">8 travelers</option></select></label></div><div className="modal-total"><span>Estimated total</span><strong>{currency(selectedPackage.price * Number(bookingTravelers))}</strong></div><button className="button cta-button modal-submit" type="submit">Send trip request <Icon name="arrow"/></button><p className="form-disclaimer"><Icon name="shield"/> No payment is taken. We’ll confirm availability first.</p></form></div></>}</section></div>}
+    </div>
+  )
 }
 
 export default App
